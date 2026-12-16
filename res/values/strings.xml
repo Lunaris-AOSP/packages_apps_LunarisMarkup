@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Lunaris AOSP
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Markup</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_delete">Delete original image</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_share">Share</string>
+    <string name="action_save">Save</string>
+    <string name="action_rotate">Rotate</string>
+    <string name="action_add_text">Add text</string>
+    <string name="action_edit_text">Edit text</string>
+    <string name="action_remove_text">Remove text</string>
+    <string name="action_custom_color">Custom color</string>
+
+    <string name="tool_color">Color</string>
+    <string name="tool_crop">Crop</string>
+    <string name="tool_pen">Pen</string>
+    <string name="tool_highlighter">Highlighter</string>
+    <string name="tool_blur">Blur</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_text">Text</string>
+
+    <string name="tool_size">%1$s size</string>
+    <string name="blur_mosaic">Mosaic</string>
+    <string name="blur_smooth">Smooth blur</string>
+
+    <string name="ratio_free">Free</string>
+    <string name="ratio_square">Square</string>
+
+    <string name="font_modern">Modern</string>
+    <string name="font_classic">Classic</string>
+    <string name="font_mono">Mono</string>
+    <string name="font_script">Script</string>
+
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_white">White</string>
+    <string name="color_black">Black</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+
+    <string name="canvas_description">Image being edited</string>
+    <string name="loading">Loading image</string>
+    <string name="working">Preparing image</string>
+    <string name="text_hint">Type something</string>
+
+    <string name="delete_title">Delete original image?</string>
+    <string name="delete_message">The original image and any unsaved edits will be lost.</string>
+    <string name="discard_title">Discard edits?</string>
+    <string name="discard_message">Your changes haven\'t been saved.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+
+    <string name="saved">Saved to gallery</string>
+    <string name="deleted">Image deleted</string>
+    <string name="error_load">This image can\'t be opened</string>
+    <string name="error_save">Couldn\'t save the image</string>
+    <string name="error_share">Couldn\'t share the image</string>
+    <string name="error_delete">Couldn\'t delete the image</string>
+</resources>

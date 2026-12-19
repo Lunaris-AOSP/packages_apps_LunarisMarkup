@@ -17,6 +17,7 @@
         <activity
             android:name=".MarkupActivity"
             android:exported="true"
+            android:excludeFromRecents="true"
             android:colorMode="wideColorGamut"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

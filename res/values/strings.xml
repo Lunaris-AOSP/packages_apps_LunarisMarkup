@@ -14,12 +14,15 @@
     <string name="action_add_text">Add text</string>
     <string name="action_edit_text">Edit text</string>
     <string name="action_remove_text">Remove text</string>
+    <string name="action_copy_text">Copy text from image</string>
+    <string name="action_auto_blur">Blur numbers and emails</string>
     <string name="action_custom_color">Custom color</string>
 
     <string name="tool_color">Color</string>
     <string name="tool_crop">Crop</string>
     <string name="tool_pen">Pen</string>
     <string name="tool_highlighter">Highlighter</string>
+    <string name="tool_shape">Shape</string>
     <string name="tool_blur">Blur</string>
     <string name="tool_eraser">Eraser</string>
     <string name="tool_text">Text</string>
@@ -27,6 +30,17 @@
     <string name="tool_size">%1$s size</string>
     <string name="blur_mosaic">Mosaic</string>
     <string name="blur_smooth">Smooth blur</string>
+
+    <plurals name="auto_blur_done">
+        <item quantity="one">Blurred %d item. Check the image before sharing.</item>
+        <item quantity="other">Blurred %d items. Check the image before sharing.</item>
+    </plurals>
+    <string name="auto_blur_none">No numbers or emails found</string>
+
+    <string name="shape_arrow">Arrow</string>
+    <string name="shape_line">Line</string>
+    <string name="shape_rectangle">Rectangle</string>
+    <string name="shape_ellipse">Ellipse</string>
 
     <string name="ratio_free">Free</string>
     <string name="ratio_square">Square</string>
@@ -54,6 +68,13 @@
     <string name="working">Preparing image</string>
     <string name="text_hint">Type something</string>
 
+    <string name="text_model_base_url" translatable="false">https://raw.githubusercontent.com/Lunaris-AOSP/depth_models/16.2</string>
+    <string name="model_title">Download text recognition?</string>
+    <string name="model_message">Reading text needs a one-time download of %1$s. After that it works offline, and your images never leave this device.</string>
+    <string name="model_download">Download</string>
+    <string name="copy_all">Copy all</string>
+    <string name="text_none">No text found</string>
+
     <string name="delete_title">Delete original image?</string>
     <string name="delete_message">The original image and any unsaved edits will be lost.</string>
     <string name="discard_title">Discard edits?</string>
@@ -70,5 +91,7 @@
     <string name="error_load">This image can\'t be opened</string>
     <string name="error_save">Couldn\'t save the image</string>
     <string name="error_share">Couldn\'t share the image</string>
+    <string name="error_text">Couldn\'t read the text</string>
+    <string name="error_download">Couldn\'t download text recognition</string>
     <string name="error_delete">Couldn\'t delete the image</string>
 </resources>

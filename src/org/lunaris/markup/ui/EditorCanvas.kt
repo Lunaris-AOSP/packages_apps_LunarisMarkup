@@ -72,10 +72,7 @@ fun EditorCanvas(
 ) {
     val view = LocalView.current
     val viewport = rememberViewportState()
-    val renderer =
-        remember(editor) {
-            ElementRenderer(editor.image.cells, editor.image.width, editor.image.height)
-        }
+    val renderer = remember(editor) { ElementRenderer(editor.image) }
     val addLabel by rememberUpdatedState(onAddLabel)
     val editLabel by rememberUpdatedState(onEditLabel)
     val gestures =
@@ -120,12 +117,12 @@ fun EditorCanvas(
             val content = editor.content
             drawOnImage(content, viewport) { canvas ->
                 editor.image.draw(canvas)
-                content.elements.forEach { renderer.draw(canvas, it) }
+                renderer.drawAll(canvas, content.elements)
             }
         }
         Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = liveCompositing)) {
-            gestures.liveStroke?.let { stroke ->
-                drawOnImage(editor.content, viewport) { renderer.draw(it, stroke) }
+            gestures.live?.let { element ->
+                drawOnImage(editor.content, viewport) { renderer.draw(it, element) }
             }
         }
         CropFrame(editor, viewport, gestures)

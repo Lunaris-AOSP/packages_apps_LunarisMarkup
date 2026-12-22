@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -177,7 +178,7 @@ private fun ToolItem(
             label = "toolScale",
         )
     Box(
-        modifier.selectable(
+        modifier.heightIn(min = 48.dp).selectable(
             selected = selected,
             interactionSource = interaction,
             indication = null,

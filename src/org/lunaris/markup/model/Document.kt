@@ -72,6 +72,12 @@ data class Document(
 
 fun Matrix.inverted(): Matrix = Matrix().also { invert(it) }
 
+fun Matrix.mapPoint(point: Offset): Offset {
+    val values = floatArrayOf(point.x, point.y)
+    mapPoints(values)
+    return Offset(values[0], values[1])
+}
+
 fun Matrix.mapRect(rect: Rect): Rect {
     val mapped = RectF(rect.left, rect.top, rect.right, rect.bottom)
     mapRect(mapped)

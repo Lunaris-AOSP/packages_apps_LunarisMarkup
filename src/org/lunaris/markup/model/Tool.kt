@@ -29,6 +29,7 @@ enum class Tool(
         0.3f,
         0xFFFFD600.toInt(),
     ),
+    Shape(R.string.tool_shape, R.drawable.ic_shapes, 0.004f, 0.06f, 0.12f, 0xFFF23B50.toInt()),
     Blur(R.string.tool_blur, R.drawable.ic_blur, 0.04f, 0.26f, 0.25f, null),
     Eraser(R.string.tool_eraser, R.drawable.ic_eraser, 0.02f, 0.16f, 0.25f, null);
 

@@ -5,6 +5,9 @@
 
 package org.lunaris.markup.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,12 +18,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -42,6 +47,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,7 +55,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import org.lunaris.markup.R
+import org.lunaris.markup.text.TextModels
 
 @Composable
 fun ConfirmDialog(
@@ -112,6 +120,65 @@ fun TextDialog(initial: String, onConfirm: (String) -> Unit, onDismiss: () -> Un
             }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+fun TextModelDialog(
+    downloading: Boolean,
+    progress: () -> Float,
+    onDownload: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val size = Formatter.formatShortFileSize(LocalContext.current, TextModels.TOTAL_BYTES)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = !downloading),
+        icon = { Icon(painterResource(R.drawable.ic_scan_text), contentDescription = null) },
+        title = { Text(stringResource(R.string.model_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.model_message, size))
+                if (downloading) {
+                    LinearProgressIndicator(progress, Modifier.fillMaxWidth())
+                }
+            }
+        },
+        confirmButton = {
+            Button(onDownload, enabled = !downloading) {
+                Text(stringResource(R.string.model_download))
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+fun CopyTextDialog(text: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val label = stringResource(R.string.action_copy_text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(R.drawable.ic_scan_text), contentDescription = null) },
+        title = { Text(label) },
+        text = {
+            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
+                Text(text, Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    context
+                        .getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText(label, text))
+                    onDismiss()
+                }
+            ) {
+                Text(stringResource(R.string.copy_all))
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 

@@ -26,12 +26,14 @@ import androidx.compose.ui.unit.dp
 import org.lunaris.markup.EditorState
 import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropEdges
+import org.lunaris.markup.model.Element
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.Stroke
 import org.lunaris.markup.model.Tool
 import org.lunaris.markup.model.dragCrop
 import org.lunaris.markup.model.grabCropEdges
 import org.lunaris.markup.model.inverted
+import org.lunaris.markup.model.mapPoint
 import org.lunaris.markup.model.mapRect
 
 private interface DragGesture {
@@ -50,7 +52,7 @@ class CanvasGestures(
     private val onEditLabel: (Label) -> Unit,
     private val onGrab: () -> Unit,
 ) {
-    var liveStroke by mutableStateOf<Stroke?>(null)
+    var live by mutableStateOf<Element?>(null)
         private set
 
     var liveEraser by mutableStateOf<Stroke?>(null)
@@ -107,6 +109,7 @@ class CanvasGestures(
         when (editor.tool) {
             Tool.Crop -> startCrop(position)
             Tool.Text -> LabelGesture(position)
+            Tool.Shape -> ShapeGesture(position)
             Tool.Pen,
             Tool.Highlighter,
             Tool.Blur,
@@ -165,11 +168,11 @@ class CanvasGestures(
         override fun cancel() = clear()
 
         private fun show(stroke: Stroke) {
-            if (erasing) liveEraser = stroke else liveStroke = stroke
+            if (erasing) liveEraser = stroke else live = stroke
         }
 
         private fun clear() {
-            liveStroke = null
+            live = null
             liveEraser = null
             eraser = null
         }
@@ -178,6 +181,28 @@ class CanvasGestures(
             val point = toImage.mapPoint(position)
             builder.add(point.x, point.y)
         }
+    }
+
+    private inner class ShapeGesture(private val start: Offset) : DragGesture {
+        private val toImage = viewToImage()
+        private var end = start
+
+        override fun move(change: PointerInputChange) {
+            end = change.position
+            live = shape()
+        }
+
+        override fun finish() {
+            live = null
+            if ((end - start).getDistance() >= touchSlop) editor.addShape(shape())
+        }
+
+        override fun cancel() {
+            live = null
+        }
+
+        private fun shape() =
+            editor.shapeBetween(toImage.mapPoint(start), toImage.mapPoint(end))
     }
 
     private fun startCrop(position: Offset): DragGesture? {
@@ -265,12 +290,6 @@ class CanvasGestures(
 
         override fun cancel() = editor.cancelChange()
     }
-}
-
-private fun Matrix.mapPoint(point: Offset): Offset {
-    val values = floatArrayOf(point.x, point.y)
-    mapPoints(values)
-    return Offset(values[0], values[1])
 }
 
 private fun Matrix.mapVector(vector: Offset): Offset {

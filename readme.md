@@ -1,6 +1,6 @@
 # Lunaris Markup
 
-A screenshot and image editor for Lunaris AOSP. It can crop, rotate, draw with a pen or highlighter, blur or pixelate, add text and erase.
+A screenshot and image editor for Lunaris AOSP. It can crop, rotate, draw with a pen or highlighter, add arrows and shapes, blur or pixelate, add text and erase. It can also copy text out of an image, and blur the phone numbers, card numbers, codes and email addresses in it.
 
 ## Build
 
@@ -12,6 +12,14 @@ Also, don't forget to remove GMS Markup or add an override to avoid duplication 
 PRODUCT_PACKAGES += \
     LunarisMarkup
 ```
+
+## Text recognition
+
+Copying text and automatic blurring run on the device with TensorFlow Lite, using `tensorflowlite_java` and `libtensorflowlite_jni` from the source tree.
+
+The model is not part of the app. The first use offers to download it (3.2 MB) from [depth_models](https://github.com/Lunaris-AOSP/depth_models), at the address in `text_model_base_url`. The files are checked against the sizes and SHA-256 hashes in `TextModels.kt`, so replacing a model means updating those too.
+
+The files are PP-OCRv6 tiny (Apache-2.0) from PaddleOCR, converted to TensorFlow Lite using only operators that TensorFlow Lite 2.9 supports.
 
 ## Use it as the screenshot editor
 

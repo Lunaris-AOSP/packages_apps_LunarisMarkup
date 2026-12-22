@@ -7,6 +7,7 @@
 
 package org.lunaris.markup.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateIntAsState
@@ -21,18 +22,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -68,6 +74,7 @@ import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropRatio
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.LabelFont
+import org.lunaris.markup.model.ShapeKind
 import org.lunaris.markup.model.Tool
 
 private data class PanelPage(val tool: Tool, val colors: Boolean)
@@ -93,6 +100,8 @@ fun ToolPanel(
     onCustomColor: () -> Unit,
     onAddText: () -> Unit,
     onEditText: (Label) -> Unit,
+    onCopyText: () -> Unit,
+    onAutoBlur: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
@@ -115,8 +124,10 @@ fun ToolPanel(
             when {
                 shown.colors -> ColorPanel(editor, shown.tool, onCustomColor)
                 shown.tool == Tool.Crop -> CropPanel(editor)
-                shown.tool == Tool.Blur -> BlurPanel(editor)
-                shown.tool == Tool.Text -> TextPanel(editor, onAddText, onEditText)
+                shown.tool == Tool.Shape -> ShapePanel(editor)
+                shown.tool == Tool.Blur -> BlurPanel(editor, onAutoBlur)
+                shown.tool == Tool.Text ->
+                    TextPanel(editor, onAddText, onEditText, onCopyText)
                 else -> SizeSlider(editor, shown.tool)
             }
         }
@@ -138,40 +149,118 @@ private fun SizeSlider(editor: EditorState, tool: Tool, modifier: Modifier = Mod
 }
 
 @Composable
-private fun BlurPanel(editor: EditorState) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun ShapePanel(editor: EditorState) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            Modifier.padding(start = 12.dp).selectableGroup(),
+            Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
-            BlurOption(editor, Brush.Mosaic, R.drawable.ic_mosaic, R.string.blur_mosaic)
-            BlurOption(editor, Brush.Blur, R.drawable.ic_blur, R.string.blur_smooth)
+            ShapeKind.entries.forEachIndexed { index, kind ->
+                IconOption(
+                    chosen = editor.shapeKind == kind,
+                    onChoose = { editor.shapeKind = kind },
+                    icon = shapeIcon(kind),
+                    label = shapeLabel(kind),
+                    shapes =
+                        when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            ShapeKind.entries.lastIndex ->
+                                ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                )
+            }
         }
-        SizeSlider(editor, Tool.Blur, Modifier.weight(1f))
+        SizeSlider(editor, Tool.Shape)
+    }
+}
+
+@DrawableRes
+private fun shapeIcon(kind: ShapeKind): Int =
+    when (kind) {
+        ShapeKind.Arrow -> R.drawable.ic_arrow
+        ShapeKind.Line -> R.drawable.ic_line
+        ShapeKind.Rectangle -> R.drawable.ic_rectangle
+        ShapeKind.Ellipse -> R.drawable.ic_ellipse
+    }
+
+@StringRes
+private fun shapeLabel(kind: ShapeKind): Int =
+    when (kind) {
+        ShapeKind.Arrow -> R.string.shape_arrow
+        ShapeKind.Line -> R.string.shape_line
+        ShapeKind.Rectangle -> R.string.shape_rectangle
+        ShapeKind.Ellipse -> R.string.shape_ellipse
+    }
+
+@Composable
+private fun BlurPanel(editor: EditorState, onAutoBlur: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier.padding(start = 12.dp).selectableGroup(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                IconOption(
+                    chosen = editor.blurBrush == Brush.Mosaic,
+                    onChoose = { editor.blurBrush = Brush.Mosaic },
+                    icon = R.drawable.ic_mosaic,
+                    label = R.string.blur_mosaic,
+                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                )
+                IconOption(
+                    chosen = editor.blurBrush == Brush.Blur,
+                    onChoose = { editor.blurBrush = Brush.Blur },
+                    icon = R.drawable.ic_blur,
+                    label = R.string.blur_smooth,
+                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                )
+            }
+            SizeSlider(editor, Tool.Blur, Modifier.weight(1f))
+        }
+        FilledTonalButton(onAutoBlur, shapes = ButtonDefaults.shapes()) {
+            Icon(
+                painterResource(R.drawable.ic_auto_blur),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.action_auto_blur))
+        }
     }
 }
 
 @Composable
-private fun BlurOption(editor: EditorState, brush: Brush, icon: Int, label: Int) {
+private fun IconOption(
+    chosen: Boolean,
+    onChoose: () -> Unit,
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    shapes: ToggleButtonShapes,
+) {
     val view = LocalView.current
-    val chosen = editor.blurBrush == brush
     ToggleButton(
         checked = chosen,
         onCheckedChange = {
             view.tick()
-            editor.blurBrush = brush
+            onChoose()
         },
         modifier =
             Modifier.semantics {
                 role = Role.RadioButton
                 selected = chosen
             },
-        shapes =
-            if (brush == Brush.Mosaic) ButtonGroupDefaults.connectedLeadingButtonShapes()
-            else ButtonGroupDefaults.connectedTrailingButtonShapes(),
+        shapes = shapes,
     ) {
         ActionIcon(icon, label)
     }
@@ -217,6 +306,7 @@ private fun TextPanel(
     editor: EditorState,
     onAddText: () -> Unit,
     onEditText: (Label) -> Unit,
+    onCopyText: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -242,6 +332,9 @@ private fun TextPanel(
                         ActionIcon(R.drawable.ic_delete, R.string.action_remove_text)
                     }
                 } else {
+                    IconButton(onCopyText, shapes = IconButtonDefaults.shapes()) {
+                        ActionIcon(R.drawable.ic_scan_text, R.string.action_copy_text)
+                    }
                     FilledTonalIconButton(onAddText, shapes = IconButtonDefaults.shapes()) {
                         ActionIcon(R.drawable.ic_add, R.string.action_add_text)
                     }

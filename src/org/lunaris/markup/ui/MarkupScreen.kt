@@ -57,6 +57,7 @@ import org.lunaris.markup.EditorState
 import org.lunaris.markup.MarkupViewModel
 import org.lunaris.markup.R
 import org.lunaris.markup.Stage
+import org.lunaris.markup.TextAction
 
 private val CompactHeight = 480.dp
 private val SidePaneWidth = 380.dp
@@ -90,11 +91,10 @@ private fun Editor(viewModel: MarkupViewModel, editor: EditorState, onClose: () 
 
     BackHandler(enabled = editor.isModified && !viewModel.busy) { confirmDiscard = true }
 
-    viewModel.error?.let { message ->
-        val text = stringResource(message)
-        LaunchedEffect(message) {
+    viewModel.notice?.let { text ->
+        LaunchedEffect(text) {
             snackbar.showSnackbar(text)
-            viewModel.clearError()
+            viewModel.clearNotice()
         }
     }
 
@@ -130,6 +130,8 @@ private fun Editor(viewModel: MarkupViewModel, editor: EditorState, onClose: () 
                 onCustomColor = { pickColor = true },
                 onAddText = { textRequest = TextRequest.Add(editor.document.crop.center) },
                 onEditText = { textRequest = TextRequest.Edit(it.id, it.text) },
+                onCopyText = { viewModel.useText(TextAction.Copy) },
+                onAutoBlur = { viewModel.useText(TextAction.Blur) },
             )
             ToolBar(editor)
         }
@@ -225,6 +227,15 @@ private fun Editor(viewModel: MarkupViewModel, editor: EditorState, onClose: () 
             onDismiss = { textRequest = null },
         )
     }
+    if (viewModel.pendingTextAction != null) {
+        TextModelDialog(
+            downloading = viewModel.downloading,
+            progress = { viewModel.downloadProgress },
+            onDownload = viewModel::downloadTextModel,
+            onDismiss = viewModel::cancelTextModel,
+        )
+    }
+    viewModel.copiedText?.let { CopyTextDialog(it, onDismiss = viewModel::closeText) }
 }
 
 @Composable

@@ -173,7 +173,7 @@ class ImageStore(private val context: Context) {
             Paint(Paint.FILTER_BITMAP_FLAG),
         )
         original.recycle()
-        val renderer = ElementRenderer(image.cells, document.width, document.height)
+        val renderer = ElementRenderer(image)
         renderer.drawAll(canvas, document.elements)
         return output
     }

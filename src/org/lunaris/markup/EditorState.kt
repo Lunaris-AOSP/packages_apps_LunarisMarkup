@@ -19,12 +19,18 @@ import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropRatio
 import org.lunaris.markup.model.Document
 import org.lunaris.markup.model.Element
+import org.lunaris.markup.model.HiddenText
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.LabelFont
+import org.lunaris.markup.model.Shape
+import org.lunaris.markup.model.ShapeKind
 import org.lunaris.markup.model.Stroke
 import org.lunaris.markup.model.StrokeBuilder
 import org.lunaris.markup.model.Tool
 import org.lunaris.markup.model.centeredCrop
+import org.lunaris.markup.model.inverted
+import org.lunaris.markup.model.mapPoint
+import org.lunaris.markup.text.TextBox
 
 @Stable
 class EditorState(val image: LoadedImage) {
@@ -50,6 +56,8 @@ class EditorState(val image: LoadedImage) {
         private set
 
     var blurBrush by mutableStateOf(Brush.Mosaic)
+
+    var shapeKind by mutableStateOf(ShapeKind.Arrow)
 
     var selectedLabelId by mutableStateOf<Long?>(null)
 
@@ -164,6 +172,24 @@ class EditorState(val image: LoadedImage) {
         commit(document.copy(elements = document.elements + stroke))
     }
 
+    fun shapeBetween(start: Offset, end: Offset): Shape =
+        Shape(shapeKind, colorOf(Tool.Shape), brushSize, start.x, start.y, end.x, end.y)
+
+    fun addShape(shape: Shape) = commit(document.copy(elements = document.elements + shape))
+
+    fun hideText(areas: List<TextBox>) {
+        val toImage = document.imageToPage().inverted()
+        val bars =
+            areas.map { area ->
+                val box = area.grown(area.height * HIDDEN_MARGIN)
+                val start = toImage.mapPoint(box.pointAt(0f))
+                val end = toImage.mapPoint(box.pointAt(1f))
+                val color = image.averageColor { toImage.mapPoint(area.pointAt(it)) }
+                HiddenText(blurBrush, color, box.height, start.x, start.y, end.x, end.y)
+            }
+        commit(document.copy(elements = document.elements + bars))
+    }
+
     fun resize(fraction: Float) {
         resizing = true
         val label = selectedLabel
@@ -250,5 +276,6 @@ class EditorState(val image: LoadedImage) {
 
     private companion object {
         const val BLACK = 0xFF000000.toInt()
+        const val HIDDEN_MARGIN = 0.1f
     }
 }

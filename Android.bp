@@ -17,6 +17,7 @@ android_app {
     system_ext_specific: true,
     optimize: {
         enabled: true,
+        proguard_flags_files: ["proguard.flags"],
     },
     static_libs: [
         "androidx.activity_activity-compose",
@@ -32,6 +33,8 @@ android_app {
         "androidx.lifecycle_lifecycle-viewmodel-ktx",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
+        "tensorflowlite_java",
     ],
+    jni_libs: ["libtensorflowlite_jni"],
     kotlincflags: ["-Xjvm-default=all"],
 }

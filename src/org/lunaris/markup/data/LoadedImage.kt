@@ -7,8 +7,10 @@ package org.lunaris.markup.data
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import androidx.compose.ui.geometry.Offset
 import kotlin.math.roundToInt
 
 class LoadedImage
@@ -27,10 +29,29 @@ private constructor(
         tiles.forEach { canvas.drawBitmap(it.bitmap, null, it.bounds, paint) }
     }
 
+    fun averageColor(pointAt: (Float) -> Offset): Int {
+        var red = 0
+        var green = 0
+        var blue = 0
+        for (i in 0 until COLOR_SAMPLES) {
+            val point = pointAt((i + 0.5f) / COLOR_SAMPLES)
+            val color =
+                cells.getPixel(
+                    (point.x / width * cells.width).toInt().coerceIn(0, cells.width - 1),
+                    (point.y / height * cells.height).toInt().coerceIn(0, cells.height - 1),
+                )
+            red += Color.red(color)
+            green += Color.green(color)
+            blue += Color.blue(color)
+        }
+        return Color.rgb(red / COLOR_SAMPLES, green / COLOR_SAMPLES, blue / COLOR_SAMPLES)
+    }
+
     companion object {
         private const val TILE_SIZE = 2048
         private const val TILE_OVERLAP = 1
         private const val CELLS_PER_SHORT_SIDE = 28
+        private const val COLOR_SAMPLES = 32
 
         fun from(preview: Bitmap, width: Int, height: Int): LoadedImage {
             val hasAlpha = preview.hasAlpha()

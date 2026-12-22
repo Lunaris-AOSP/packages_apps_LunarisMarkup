@@ -5,12 +5,16 @@
 
 package org.lunaris.markup.model
 
+import android.graphics.BlendMode
+import android.graphics.BlendModeColorFilter
 import android.graphics.Path
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -29,6 +33,13 @@ enum class LabelFont(val typeface: Typeface) {
     Classic(Typeface.create("serif", Typeface.BOLD)),
     Mono(Typeface.create("monospace", Typeface.BOLD)),
     Script(Typeface.create("cursive", Typeface.BOLD)),
+}
+
+enum class ShapeKind {
+    Arrow,
+    Line,
+    Rectangle,
+    Ellipse,
 }
 
 sealed interface Element {
@@ -109,6 +120,100 @@ class StrokeBuilder(
 
     private companion object {
         const val INITIAL_CAPACITY = 256
+    }
+}
+
+class HiddenText(
+    val brush: Brush,
+    color: Int,
+    val height: Float,
+    val startX: Float,
+    val startY: Float,
+    val endX: Float,
+    val endY: Float,
+) : Element {
+
+    val tint = BlendModeColorFilter(color, BlendMode.MODULATE)
+
+    override fun isTouchedBy(x: Float, y: Float, radius: Float): Boolean =
+        segmentDistance(x, y, startX, startY, endX, endY) <= radius + height / 2f
+}
+
+class Shape(
+    val kind: ShapeKind,
+    val color: Int,
+    val width: Float,
+    private val startX: Float,
+    private val startY: Float,
+    private val endX: Float,
+    private val endY: Float,
+) : Element {
+
+    private val length = hypot(endX - startX, endY - startY)
+
+    private val outlines: List<FloatArray> by lazy {
+        when (kind) {
+            ShapeKind.Line -> listOf(shaft())
+            ShapeKind.Arrow -> listOf(shaft(), arrowHead())
+            ShapeKind.Rectangle ->
+                listOf(
+                    floatArrayOf(
+                        startX, startY, endX, startY, endX, endY, startX, endY, startX, startY,
+                    )
+                )
+            ShapeKind.Ellipse -> listOf(ellipse())
+        }
+    }
+
+    val path: Path by lazy {
+        Path().apply {
+            outlines.forEach { points ->
+                moveTo(points[0], points[1])
+                for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
+                if (kind == ShapeKind.Rectangle || kind == ShapeKind.Ellipse) close()
+            }
+        }
+    }
+
+    override fun isTouchedBy(x: Float, y: Float, radius: Float): Boolean =
+        outlines.any { points ->
+            (0 until points.size - 2 step 2).any { i ->
+                segmentDistance(x, y, points[i], points[i + 1], points[i + 2], points[i + 3]) <=
+                    radius + width / 2f
+            }
+        }
+
+    private fun shaft() = floatArrayOf(startX, startY, endX, endY)
+
+    private fun arrowHead(): FloatArray {
+        val direction = atan2(endY - startY, endX - startX)
+        val size = minOf(width * ARROW_HEAD_IN_WIDTHS, length)
+        val left = direction + PI.toFloat() - ARROW_HEAD_ANGLE
+        val right = direction + PI.toFloat() + ARROW_HEAD_ANGLE
+        return floatArrayOf(
+            endX + size * cos(left),
+            endY + size * sin(left),
+            endX,
+            endY,
+            endX + size * cos(right),
+            endY + size * sin(right),
+        )
+    }
+
+    private fun ellipse(): FloatArray {
+        val centerX = (startX + endX) / 2f
+        val centerY = (startY + endY) / 2f
+        return FloatArray((ELLIPSE_SEGMENTS + 1) * 2) { i ->
+            val angle = 2f * PI.toFloat() * (i / 2) / ELLIPSE_SEGMENTS
+            if (i % 2 == 0) centerX + (endX - centerX) * cos(angle)
+            else centerY + (endY - centerY) * sin(angle)
+        }
+    }
+
+    private companion object {
+        const val ARROW_HEAD_IN_WIDTHS = 4.5f
+        const val ARROW_HEAD_ANGLE = 0.6f
+        const val ELLIPSE_SEGMENTS = 120
     }
 }
 

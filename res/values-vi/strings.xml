@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Copyright (C) 2026 Lunaris AOSP
+     SPDX-License-Identifier: Apache-2.0 --><resources>
+    <string name="app_name">Markup</string>
+
+    <string name="action_back">Quay lại</string>
+    <string name="action_delete">Xóa ảnh gốc</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="action_redo">Làm lại</string>
+    <string name="action_share">Chia sẻ</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_rotate">Xoay</string>
+    <string name="action_add_text">Thêm văn bản</string>
+    <string name="action_edit_text">Sửa văn bản</string>
+    <string name="action_remove_text">Xóa văn bản</string>
+    <string name="action_copy_text">Sao chép chữ từ ảnh</string>
+    <string name="action_auto_blur">Làm mờ số điện thoại và email</string>
+    <string name="action_custom_color">Màu tùy chỉnh</string>
+
+    <string name="tool_color">Màu sắc</string>
+    <string name="tool_crop">Cắt</string>
+    <string name="tool_pen">Bút</string>
+    <string name="tool_highlighter">Bút dạ quang</string>
+    <string name="tool_shape">Hình khối</string>
+    <string name="tool_blur">Làm mờ</string>
+    <string name="tool_eraser">Tẩy</string>
+    <string name="tool_text">Văn bản</string>
+
+    <string name="tool_size">Kích thước %1$s</string>
+    <string name="blur_mosaic">Khảm (Mosaic)</string>
+    <string name="blur_smooth">Làm mờ mịn</string>
+
+    <plurals name="auto_blur_done">
+        <item quantity="one">Đã làm mờ %d mục. Kiểm tra lại ảnh trước khi chia sẻ.</item>
+        <item quantity="other">Đã làm mờ %d mục. Kiểm tra lại ảnh trước khi chia sẻ.</item>
+    </plurals>
+    <string name="auto_blur_none">Không tìm thấy số điện thoại hoặc email</string>
+
+    <string name="shape_arrow">Mũi tên</string>
+    <string name="shape_line">Đường thẳng</string>
+    <string name="shape_rectangle">Hình chữ nhật</string>
+    <string name="shape_ellipse">Hình elip</string>
+
+    <string name="ratio_free">Tự do</string>
+    <string name="ratio_square">Vuông</string>
+
+    <string name="font_modern">Hiện đại</string>
+    <string name="font_classic">Cổ điển</string>
+    <string name="font_mono">Đơn cách (Mono)</string>
+    <string name="font_script">Chữ viết tay</string>
+
+    <string name="color_red">Đỏ</string>
+    <string name="color_orange">Cam</string>
+    <string name="color_yellow">Vàng</string>
+    <string name="color_green">Xanh lá</string>
+    <string name="color_blue">Xanh dương</string>
+    <string name="color_purple">Tím</string>
+    <string name="color_pink">Hồng</string>
+    <string name="color_white">Trắng</string>
+    <string name="color_black">Đen</string>
+    <string name="color_hue">Tông màu</string>
+    <string name="color_saturation">Độ bão hòa</string>
+    <string name="color_brightness">Độ sáng</string>
+
+    <string name="canvas_description">Ảnh đang chỉnh sửa</string>
+    <string name="loading">Đang tải ảnh</string>
+    <string name="working">Đang chuẩn bị ảnh</string>
+    <string name="text_hint">Nhập nội dung</string>
+
+    <string name="model_title">Tải tính năng nhận diện chữ?</string>
+    <string name="model_message">Đọc chữ từ ảnh cần tải một lần (%1$s). Sau đó tính năng chạy ngoại tuyến và ảnh của bạn không rời khỏi thiết bị.</string>
+    <string name="model_download">Tải xuống</string>
+    <string name="copy_all">Sao chép tất cả</string>
+    <string name="text_none">Không tìm thấy văn bản</string>
+
+    <string name="delete_title">Xóa ảnh gốc?</string>
+    <string name="delete_message">Ảnh gốc và các chỉnh sửa chưa lưu sẽ bị mất.</string>
+    <string name="discard_title">Hủy các chỉnh sửa?</string>
+    <string name="discard_message">Các thay đổi của bạn chưa được lưu.</string>
+    <string name="discard">Hủy bỏ</string>
+    <string name="keep_editing">Tiếp tục sửa</string>
+    <string name="delete">Xóa</string>
+    <string name="cancel">Hủy</string>
+    <string name="done">Xong</string>
+    <string name="close">Đóng</string>
+
+    <string name="saved">Đã lưu vào thư viện</string>
+    <string name="deleted">Đã xóa ảnh</string>
+    <string name="error_load">Không thể mở ảnh này</string>
+    <string name="error_save">Không thể lưu ảnh</string>
+    <string name="error_share">Không thể chia sẻ ảnh</string>
+    <string name="error_text">Không thể đọc văn bản</string>
+    <string name="error_download">Không thể tải nhận diện chữ</string>
+    <string name="error_delete">Không thể xóa ảnh</string>
+</resources>

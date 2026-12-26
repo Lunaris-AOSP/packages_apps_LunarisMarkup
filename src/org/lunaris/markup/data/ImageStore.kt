@@ -90,7 +90,9 @@ class ImageStore(private val context: Context) {
                     resolver.openOutputStream(target) ?: throw IOException("No output stream")
                 stream.use { format.write(bitmap, it) }
                 val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-                resolver.update(target, published, null, null)
+                if (resolver.update(target, published, null, null) == 0) {
+                    throw IOException("MediaStore publish failed")
+                }
             } catch (e: Exception) {
                 resolver.delete(target, null, null)
                 throw e
@@ -121,6 +123,12 @@ class ImageStore(private val context: Context) {
 
     suspend fun delete(uri: Uri): DeleteResult =
         withContext(Dispatchers.IO) {
+            if (deleteIfGranted(uri)) DeleteResult.Deleted
+            else DeleteResult.NeedsConsent(MediaStore.createDeleteRequest(resolver, listOf(uri)))
+        }
+
+    suspend fun deleteIfGranted(uri: Uri): Boolean =
+        withContext(Dispatchers.IO) {
             val writable =
                 context.checkUriPermission(
                     uri,
@@ -128,14 +136,11 @@ class ImageStore(private val context: Context) {
                     Process.myUid(),
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                 ) == PackageManager.PERMISSION_GRANTED
-            val deleted =
-                try {
-                    writable && resolver.delete(uri, null, null) > 0
-                } catch (_: SecurityException) {
-                    false
-                }
-            if (deleted) DeleteResult.Deleted
-            else DeleteResult.NeedsConsent(MediaStore.createDeleteRequest(resolver, listOf(uri)))
+            try {
+                writable && resolver.delete(uri, null, null) > 0
+            } catch (_: SecurityException) {
+                false
+            }
         }
 
     private fun render(source: Uri, image: LoadedImage, document: Document): Bitmap {

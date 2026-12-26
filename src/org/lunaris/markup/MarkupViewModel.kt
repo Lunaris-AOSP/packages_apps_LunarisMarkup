@@ -62,6 +62,7 @@ class MarkupViewModel(application: Application) : AndroidViewModel(application) 
     private val textModels = TextModels(application)
     private val textReader = TextReader(textModels)
     private var source: Uri? = null
+    private var replaceSource = false
     private var modelDownload: Job? = null
 
     private var pageText: Pair<Int, List<TextLine>>? = null
@@ -92,7 +93,7 @@ class MarkupViewModel(application: Application) : AndroidViewModel(application) 
     var canDelete by mutableStateOf(false)
         private set
 
-    fun open(uri: Uri?) {
+    fun open(uri: Uri?, replaceOnSave: Boolean) {
         if (source != null || stage != Stage.Loading) return
         if (uri == null) {
             stage = Stage.Failed
@@ -100,6 +101,7 @@ class MarkupViewModel(application: Application) : AndroidViewModel(application) 
         }
         source = uri
         canDelete = store.canDelete(uri)
+        replaceSource = replaceOnSave && canDelete
         viewModelScope.launch {
             stage =
                 attempt { Stage.Editing(EditorState(store.load(uri))) } ?: Stage.Failed
@@ -107,7 +109,9 @@ class MarkupViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun save() = process(R.string.error_save) { uri, editor ->
-        MarkupEvent.Saved(store.save(uri, editor.image, editor.document))
+        val saved = store.save(uri, editor.image, editor.document)
+        if (replaceSource) attempt { store.deleteIfGranted(uri) }
+        MarkupEvent.Saved(saved)
     }
 
     fun share() = process(R.string.error_share) { uri, editor ->

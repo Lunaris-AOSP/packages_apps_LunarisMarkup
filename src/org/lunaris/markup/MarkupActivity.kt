@@ -36,7 +36,10 @@ class MarkupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        viewModel.open(intent.data)
+        viewModel.open(
+            intent.data,
+            replaceOnSave = intent.getStringExtra(EXTRA_EDIT_SOURCE) == EDIT_SOURCE_SCREENSHOT,
+        )
         setContent { MarkupTheme { MarkupScreen(viewModel, onClose = ::finish) } }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.events.collect(::handle) }
@@ -73,5 +76,10 @@ class MarkupActivity : ComponentActivity() {
 
     private fun toast(message: Int) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private companion object {
+        const val EXTRA_EDIT_SOURCE = "edit_source"
+        const val EDIT_SOURCE_SCREENSHOT = "screenshot"
     }
 }

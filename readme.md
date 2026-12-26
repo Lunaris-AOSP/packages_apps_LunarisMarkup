@@ -34,3 +34,5 @@ Point SystemUI at Markup with a resource overlay, for example in
 ```
 
 Markup also accepts any `android.intent.action.EDIT` intent for a `content://` image, so other apps can open it as an editor too.
+
+Saving an edit opened from the screenshot preview replaces the original screenshot. Images opened from other apps are kept, and the edit is saved as a separate `_edited` copy.
